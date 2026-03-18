@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Lessons I Learned — Tate Lynch</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --ink: #1a1a18;
+    --paper: #f4f1eb;
+    --warm-mid: #c8b89a;
+    --warm-light: #e8e0d0;
+    --accent: #2c2c2a;
+    --muted: #8a8278;
+    --rule: #d5cfc4;
+  }
+ 
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+ 
+  html { scroll-behavior: smooth; }
+ 
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+ 
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.2rem 3rem;
+    background: rgba(244,241,235,0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--rule);
+  }
+ 
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+ 
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+ 
+  .nav-links a {
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+ 
+  .nav-links a:hover { color: var(--ink); }
+ 
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding-top: 5rem;
+  }
+ 
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 5rem 4rem 5rem 6rem;
+  }
+ 
+  .hero-eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+  }
+ 
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 6vw, 5.5rem);
+    font-weight: 900;
+    line-height: 1.05;
+    margin-bottom: 2rem;
+  }
+ 
+  .hero-title em {
+    font-style: italic;
+    color: var(--muted);
+  }
+ 
+  .hero-desc {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: #4a4740;
+    max-width: 420px;
+    margin-bottom: 3rem;
+  }
+ 
+  .hero-rule {
+    width: 48px;
+    height: 2px;
+    background: var(--ink);
+    margin-bottom: 1.5rem;
+  }
+ 
+  .hero-meta {
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+ 
+  .hero-right {
+    position: relative;
+    overflow: hidden;
+    background: var(--warm-light);
+  }
+ 
+  .hero-right img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    filter: grayscale(20%) contrast(1.05);
+    transition: transform 0.6s ease;
+  }
+ 
+  .hero-right:hover img { transform: scale(1.02); }
+ 
+  .hero-caption {
+    position: absolute;
+    bottom: 2rem;
+    left: 2rem;
+    background: var(--paper);
+    padding: 0.6rem 1rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+ 
+  /* ── SECTION HEADER ── */
+  .section-intro {
+    padding: 5rem 6rem 3rem;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    align-items: flex-start;
+    gap: 4rem;
+  }
+ 
+  .section-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem;
+    font-weight: 900;
+    color: var(--warm-mid);
+    line-height: 1;
+    flex-shrink: 0;
+    width: 80px;
+  }
+ 
+  .section-intro-content {}
+ 
+  .section-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.8rem;
+  }
+ 
+  .section-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 3vw, 2.8rem);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 1.2rem;
+  }
+ 
+  .section-subtext {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: #4a4740;
+    max-width: 560px;
+  }
+ 
+  /* ── LESSON LAYOUT ── */
+  .lesson {
+    padding: 3rem 6rem 5rem;
+    border-top: 1px solid var(--rule);
+  }
+ 
+  .lesson-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    margin-top: 3rem;
+  }
+ 
+  .lesson-grid.reverse { direction: rtl; }
+  .lesson-grid.reverse > * { direction: ltr; }
+ 
+  .lesson-block { display: flex; flex-direction: column; gap: 2.5rem; }
+ 
+  .lesson-item {}
+ 
+  .item-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.6rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+ 
+  .item-label::after {
+    content: '';
+    display: block;
+    height: 1px;
+    width: 2rem;
+    background: var(--rule);
+  }
+ 
+  .item-text {
+    font-size: 0.95rem;
+    line-height: 1.85;
+    color: #3a3830;
+  }
+ 
+  .item-text strong {
+    font-weight: 500;
+    color: var(--ink);
+  }
+ 
+  .takeaway-box {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 2rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+ 
+  .takeaway-box::before {
+    content: '"';
+    position: absolute;
+    top: -1rem;
+    left: 1.5rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 8rem;
+    color: rgba(255,255,255,0.06);
+    line-height: 1;
+  }
+ 
+  .takeaway-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--warm-mid);
+    margin-bottom: 1rem;
+  }
+ 
+  .takeaway-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-style: italic;
+    line-height: 1.5;
+  }
+ 
+  /* ── VISUAL CARD ── */
+  .visual-col {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+ 
+  .visual-card {
+    background: var(--warm-light);
+    overflow: hidden;
+    position: relative;
+  }
+ 
+  .visual-card img {
+    width: 100%;
+    display: block;
+    transition: transform 0.5s ease;
+  }
+ 
+  .visual-card:hover img { transform: scale(1.03); }
+ 
+  .visual-card-caption {
+    padding: 1rem 1.2rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    border-top: 1px solid var(--rule);
+  }
+ 
+  .stat-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border: 1px solid var(--rule);
+  }
+ 
+  .stat-item {
+    padding: 1.5rem;
+    border-right: 1px solid var(--rule);
+    text-align: center;
+  }
+ 
+  .stat-item:last-child { border-right: none; }
+ 
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+ 
+  .stat-desc {
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+ 
+  /* ── DIVIDER ── */
+  .chapter-divider {
+    padding: 1.5rem 6rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+ 
+  .chapter-divider::before,
+  .chapter-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+ 
+  .chapter-divider span {
+    font-size: 0.65rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+ 
+  /* ── WHAT'S NEXT ── */
+  .whats-next {
+    padding: 5rem 6rem;
+    border-top: 1px solid var(--rule);
+    background: var(--ink);
+    color: var(--paper);
+  }
+ 
+  .next-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--warm-mid);
+    margin-bottom: 1.5rem;
+  }
+ 
+  .next-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 4vw, 4rem);
+    font-weight: 900;
+    line-height: 1.1;
+    max-width: 700px;
+    margin-bottom: 3rem;
+  }
+ 
+  .next-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-bottom: 4rem;
+  }
+ 
+  .next-item {
+    background: #252520;
+    padding: 2.5rem 2rem;
+  }
+ 
+  .next-item-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--warm-mid);
+    opacity: 0.5;
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+ 
+  .next-item-title {
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--warm-mid);
+    margin-bottom: 0.8rem;
+  }
+ 
+  .next-item-text {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: #b0a898;
+  }
+ 
+  .footer-rule {
+    border-top: 1px solid #333;
+    padding-top: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+ 
+  .footer-sig {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-style: italic;
+    color: var(--warm-mid);
+  }
+ 
+  .footer-class {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #555;
+  }
+ 
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+ 
+  .hero-left > * {
+    animation: fadeUp 0.7s ease both;
+  }
+ 
+  .hero-left > *:nth-child(1) { animation-delay: 0.1s; }
+  .hero-left > *:nth-child(2) { animation-delay: 0.2s; }
+  .hero-left > *:nth-child(3) { animation-delay: 0.3s; }
+  .hero-left > *:nth-child(4) { animation-delay: 0.4s; }
+  .hero-left > *:nth-child(5) { animation-delay: 0.5s; }
+ 
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { gap: 1.2rem; }
+    .hero { grid-template-columns: 1fr; min-height: auto; }
+    .hero-left { padding: 7rem 2rem 3rem; }
+    .hero-right { height: 55vw; }
+    .section-intro { padding: 3rem 2rem 2rem; flex-direction: column; gap: 1rem; }
+    .section-number { font-size: 2.5rem; }
+    .lesson { padding: 2rem 2rem 3rem; }
+    .lesson-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .lesson-grid.reverse { direction: ltr; }
+    .chapter-divider { padding: 1rem 2rem; }
+    .whats-next { padding: 3rem 2rem; }
+    .next-grid { grid-template-columns: 1fr; }
+    .footer-rule { flex-direction: column; gap: 1rem; text-align: center; }
+    .stat-strip { grid-template-columns: 1fr; }
+    .stat-item { border-right: none; border-bottom: 1px solid var(--rule); }
+  }
+</style>
+</head>
+<body>
+ 
+<!-- NAV -->
+<nav>
+  <a href="#top" class="nav-logo">Tate Lynch</a>
+  <ul class="nav-links">
+    <li><a href="#lesson1">Curiosity</a></li>
+    <li><a href="#lesson2">Risk</a></li>
+    <li><a href="#lesson3">Failure</a></li>
+    <li><a href="#lesson4">Collaboration</a></li>
+    <li><a href="#next">What's Next</a></li>
+  </ul>
+</nav>
+ 
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-left">
+    <p class="hero-eyebrow">ESP 103 · Creative Mindset Portfolio</p>
+    <h1 class="hero-title">Lessons<br><em>I Learned</em></h1>
+    <div class="hero-rule"></div>
+    <p class="hero-desc">
+      I came into this class thinking creativity was a talent — something you either had or you didn't. Seven weeks later, I know that's wrong. This is an account of how four hard-won lessons changed the way I think, work, and move toward what I want.
+    </p>
+    <p class="hero-meta">Tate Lynch &nbsp;·&nbsp; Miami University &nbsp;·&nbsp; ESP 103</p>
+  </div>
+  <div class="hero-right">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Gatto_europeo4.jpg/1px-Gatto_europeo4.jpg" alt="Tate Lynch" onerror="this.style.display='none'" />
+    <!-- REPLACE the src above with your actual hosted photo URL or embed via Wix -->
+    <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1rem;padding:3rem;">
+      <div style="width:120px;height:2px;background:var(--warm-mid);"></div>
+      <p style="font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--muted);text-align:center;font-style:italic;">Progress &gt; Perfection</p>
+      <div style="width:120px;height:2px;background:var(--warm-mid);"></div>
+    </div>
+    <div class="hero-caption">Oxford, Ohio · 2025</div>
+  </div>
+</section>
+ 
+<!-- ─────────────────────────────────────────── -->
+<!-- LESSON 1: CURIOSITY -->
+<!-- ─────────────────────────────────────────── -->
+<div class="chapter-divider"><span>Chapter One</span></div>
+ 
+<div class="section-intro" id="lesson1">
+  <div class="section-number">01</div>
+  <div class="section-intro-content">
+    <p class="section-label">Lesson One</p>
+    <h2 class="section-heading">Creativity Requires Curiosity</h2>
+    <p class="section-subtext">I used to think workouts were just about showing up and grinding. The Be Curious assignment changed that — and in doing so, changed how I approach nearly everything.</p>
+  </div>
+</div>
+ 
+<div class="lesson">
+  <div class="lesson-grid">
+    <div class="lesson-block">
+ 
+      <div class="lesson-item">
+        <p class="item-label">The Situation</p>
+        <p class="item-text">
+          For the Be Curious communication challenge, I had to reframe something familiar as a learning process. I chose lifting — something I do almost every day — and tried to document it not as exercise, but as a series of decisions, experiments, and adjustments. What's the right weight? What happens when I slow the rep down? Why does form feel off today? I'd never asked those questions out loud before.
+        </p>
+      </div>
+ 
+      <div class="lesson-item">
+        <p class="item-label">What I Used to Think</p>
+        <p class="item-text">
+          I used to think creativity was about <strong>generating ideas fast</strong> — a flash of inspiration, a big swing. I also thought curiosity was just a personality trait, not something you practice. At the gym, I showed up, I lifted, I left. I didn't ask why certain things worked or what I could be doing differently.
+        </p>
+      </div>
+ 
+      <div class="lesson-item">
+        <p class="item-label">What Changed</p>
+        <p class="item-text">
+          When I had to document my workout as a <em>learning process</em>, everything slowed down. I started noticing where I defaulted to ego — adding weight too fast — rather than staying curious about what my body actually needed. That shift in framing made me realize: curiosity isn't passive. It's an active decision to keep questioning instead of assuming you already know.
+        </p>
+      </div>
+ 
+      <div class="lesson-item">
+        <p class="item-label">What I Learned</p>
+        <p class="item-text">
+          Asking better questions is the engine of improvement. Whether it's lifting, a project, or a business idea — the first answer is almost never the best one. Progress comes from consistency and curiosity, not ego and speed.
+        </p>
+      </div>
+ 
+      <div class="takeaway-box">
+        <p class="takeaway-label">Lesson Takeaway</p>
+        <p class="takeaway-text">Curiosity isn't a personality trait — it's a practice. The moment you stop asking questions, you stop improving.</p>
+      </div>
+ 
+    </div>
+ 
+    <div class="visual-col">
+      <div class="stat-strip">
+        <div class="stat-item">
+          <span class="stat-num">3</span>
+          <span class="stat-desc">Focus areas documented</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">4</span>
+          <span class="stat-desc">Challenges identified</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">∞</span>
+          <span class="stat-desc">Questions still to ask</span>
+        </div>
+      </div>
+ 
+      <div class="visual-card">
+        <div style="background:var(--ink);padding:3rem 2.5rem;color:var(--paper);">
+          <p style="font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--warm-mid);margin-bottom:1.5rem;">From the Assignment</p>
+          <p style="font-family:'Playfair Display',serif;font-size:1.1rem;font-style:italic;line-height:1.7;margin-bottom:1.5rem;">"What Lifting Taught Me About Improvement"</p>
+          <div style="display:flex;flex-direction:column;gap:0.8rem;">
+            <div style="display:flex;align-items:center;gap:0.8rem;">
+              <div style="width:4px;height:4px;background:var(--warm-mid);border-radius:50%;flex-shrink:0;"></div>
+              <p style="font-size:0.85rem;color:#b0a898;">Proper form over weight — always</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.8rem;">
+              <div style="width:4px;height:4px;background:var(--warm-mid);border-radius:50%;flex-shrink:0;"></div>
+              <p style="font-size:0.85rem;color:#b0a898;">Mind-muscle connection matters</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.8rem;">
+              <div style="width:4px;height:4px;background:var(--warm-mid);border-radius:50%;flex-shrink:0;"></div>
+              <p style="font-size:0.85rem;color:#b0a898;">Lifting is mental as much as physical</p>
+            </div>
+          </div>
+        </div>
+        <div class="visual-card-caption">Be Curious Communication Challenge · ESP 103</div>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+<!-- ─────────────────────────────────────────── -->
+<!-- LESSON 2: RISK -->
+<!-- ─────────────────────────────────────────── -->
+<div class="chapter-divider"><span>Chapter Two</span></div>
+ 
+<div class="section-intro" id="lesson2">
+  <div class="section-number">02</div>
+  <div class="section-intro-content">
+    <p class="section-label">Lesson Two</p>
+    <h2 class="section-heading">Risk Leads to Innovation</h2>
+    <p class="section-subtext">Playing it safe feels smart in the moment. The Be Confident assignment pushed me somewhere I didn't expect — and what I found there will stay with me a long time.</p>
+  </div>
+</div>
+ 
+<div class="lesson">
+  <div class="lesson-grid reverse">
+    <div class="lesson-block">
+ 
+      <div class="lesson-item">
+        <p class="item-label">The Situation</p>
+        <p class="item-text">
+          For the Be Confident challenge, I went out and conducted an actual interview — sitting across from someone and asking real questions about how they think about success, failure, and persistence. That's not something I would have done on my own. It felt risky to cold approach someone, set it up, and show up with questions. But I did it.
+        </p>
+      </div>
+ 
+      <div class="lesson-item">
+        <p class="item-label">What I Used to Think</p>
+        <p class="item-text">
+          I used to think <strong>playing it safe was strategic</strong>. If you don't overextend, you don't embarrass yourself. Average effort = acceptable outcome. I had convinced myself that staying in my lane was a form of confidence. It wasn't. It was avoidance with a better-sounding name.
+        </p>
+      </div>
+ 
+      <div class="lesson-item">
+        <p class="item-label">What Changed</p>
+        <p class="item-text">
+          The person I interviewed told me something I didn't expect: <em>"Progress often looks like failure right before success."</em> He wasn't talking about a theory — he was describing what actually happens. And it landed differently than anything I'd read in a textbook. The risk of reaching out led to one of the clearest lessons of this entire semester.
+        </p>
+      </div>
+ 
+      <div class="lesson-item">
+        <p class="item-label">What I Learned</p>
+        <p class="item-text">
+          Most people quit not because they're incapable, but because they misread the moment. What looks like failure is often the last mile. Taking the risk to do this interview — and actually showing up — reinforced that the risk itself is where the learning lives.
+        </p>
+      </div>
+ 
+      <div class="takeaway-box">
+        <p class="takeaway-label">Lesson Takeaway</p>
+        <p class="takeaway-text">Playing it safe guarantees average. The breakthrough is always on the other side of the uncomfortable move.</p>
+      </div>
+ 
+    </div>
+ 
+    <div class="visual-col">
+      <div class="visual-card">
+        <div style="background:#1e1e1c;padding:3rem 2.5rem;min-height:300px;display:flex;flex-direction:column;justify-content:center;">
+          <p style="font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--warm-mid);margin-bottom:2rem;">Interview Insight</p>
+          <p style="font-family:'Playfair Display',serif;font-size:1.6rem;font-style:italic;line-height:1.4;color:var(--paper);margin-bottom:2rem;">"Progress often looks like failure right before success."</p>
+          <p style="font-size:0.8rem;color:#777;letter-spacing:0.08em;">— Interview Subject, Be Confident Challenge</p>
+        </div>
+        <div class="visual-card-caption">Be Confident Communication Challenge · ESP 103</div>
+      </div>
+ 
+      <div style="background:var(--warm-light);padding:2rem;border:1px solid var(--rule);">
+        <p style="font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:1rem;">The Real Lesson</p>
+        <p style="font-size:0.9rem;line-height:1.7;color:#4a4740;">Most people don't fail because they can't succeed. They fail because they quit inches from the diamond — and you never know how close you are until you keep going.</p>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+<!-- ─────────────────────────────────────────── -->
+<!-- LESSON 3: FAILURE -->
+<!-- ─────────────────────────────────────────── -->
+<div class="chapter-divider"><span>Chapter Three</span></div>
+ 
+<div class="section-intro" id="lesson3">
+  <div class="section-number">03</div>
+  <div class="section-intro-content">
+    <p class="section-label">Lesson Three</p>
+    <h2 class="section-heading">Failure Is Part of the Process</h2>
+    <p class="section-subtext">This is the page most people skip because it's uncomfortable. I'm not skipping it — because the creative communication challenge where I chose discipline over comfort was harder than I expected, and what I learned from the struggle matters more than the win.</p>
+  </div>
+</div>
+ 
+<div class="lesson">
+  <div class="lesson-grid">
+    <div class="lesson-block">
+ 
+      <div class="lesson-item">
+        <p class="item-label">The Situation</p>
+        <p class="item-text">
+          For the creative communication challenge, I challenged myself to eat healthier for a full weekend — no easy grabs, no default dining hall choices. I had to plan, resist, and stay intentional when it was inconvenient. It sounds small, but I underestimated how strong my existing habits were. I slipped. Not every meal was what I intended. And I had to write honestly about it.
+        </p>
+      </div>
+ 
+      <div class="lesson-item">
+        <p class="item-label">What I Used to Think</p>
+        <p class="item-text">
+          I used to equate failure with a <strong>lack of willpower</strong> — if you messed up, it meant you didn't want it badly enough. That framing made failure feel permanent, like a verdict. So I avoided challenges where failure was likely. I preferred the controlled outcomes over the honest attempts.
+        </p>
+      </div>
+ 
+      <div class="lesson-item">
+        <p class="item-label">What Changed</p>
+        <p class="item-text">
+          Writing about the struggle honestly — rather than presenting a perfect version of the weekend — made me realize that <em>the struggle was the content</em>. The moments I resisted cravings and the moments I didn't were equally informative. Growth wasn't the clean result. Growth was the decision to keep going after the slip, and to actually understand why it happened.
+        </p>
+      </div>
+ 
+      <div class="lesson-item">
+        <p class="item-label">What I Learned</p>
+        <p class="item-text">
+          Failure is feedback, not a final score. Growth comes from small daily decisions, not from perfect streaks. Eating healthy isn't just about food — it's about patience and discipline. And those same principles apply to any creative or entrepreneurial challenge: the failures are the data you need.
+        </p>
+      </div>
+ 
+      <div class="takeaway-box">
+        <p class="takeaway-label">Lesson Takeaway</p>
+        <p class="takeaway-text">The struggle is not a detour from the lesson — it is the lesson. Honest failure teaches more than polished success.</p>
+      </div>
+ 
+    </div>
+ 
+    <div class="visual-col">
+      <div class="visual-card">
+        <div style="background:var(--warm-light);padding:3rem 2.5rem;">
+          <p style="font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:1.5rem;">From the Assignment</p>
+          <p style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;margin-bottom:1.2rem;">Choosing Discipline Over Comfort</p>
+          <p style="font-size:0.9rem;line-height:1.75;color:#4a4740;">Challenging myself to eat healthier for a full weekend — resisting convenient choices, planning meals, staying intentional when it was inconvenient. I felt more energized as I stuck with it. Making healthier choices became easier throughout the weekend, and I felt proud of staying committed.</p>
+          <div style="margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--rule);">
+            <p style="font-size:0.75rem;color:var(--muted);letter-spacing:0.08em;">Creative Communication Challenge · ESP 103</p>
+          </div>
+        </div>
+      </div>
+ 
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px;">
+        <div style="background:var(--ink);padding:1.8rem 1.5rem;color:var(--paper);">
+          <p style="font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;color:var(--warm-mid);">Hard</p>
+          <p style="font-size:0.75rem;color:#888;margin-top:0.4rem;line-height:1.5;">Resisting cravings and old habits took more effort than I expected</p>
+        </div>
+        <div style="background:#252520;padding:1.8rem 1.5rem;color:var(--paper);">
+          <p style="font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;color:var(--warm-mid);">Worth it</p>
+          <p style="font-size:0.75rem;color:#888;margin-top:0.4rem;line-height:1.5;">Staying committed built real confidence — not just about food</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+<!-- ─────────────────────────────────────────── -->
+<!-- LESSON 4: COLLABORATION -->
+<!-- ─────────────────────────────────────────── -->
+<div class="chapter-divider"><span>Chapter Four</span></div>
+ 
+<div class="section-intro" id="lesson4">
+  <div class="section-number">04</div>
+  <div class="section-intro-content">
+    <p class="section-label">Lesson Four</p>
+    <h2 class="section-heading">Creativity Grows Through Collaboration</h2>
+    <p class="section-subtext">For 10 days, I had to do something creative every single day. I designed a hoodie brand. What made it work wasn't just my idea — it was what happened when I put it in front of other people and actually listened.</p>
+  </div>
+</div>
+ 
+<div class="lesson">
+  <div class="lesson-grid reverse">
+    <div class="lesson-block">
+ 
+      <div class="lesson-item">
+        <p class="item-label">The Situation</p>
+        <p class="item-text">
+          The 10 Days of Creativity challenge pushed me to create something every day for ten days straight. One of the things I built was a hoodie concept — a brand with a message. "Protect Your Peace." Purple butterfly. Checkered hood. The phrases "Feel Everything, Fear Nothing" and "Progress > Perfection" embedded in the design. I liked it. But the question became: would anyone else?
+        </p>
+      </div>
+ 
+      <div class="lesson-item">
+        <p class="item-label">What I Used to Think</p>
+        <p class="item-text">
+          I used to think <strong>creative work was personal</strong> — something you developed alone and then presented when it was done. Getting feedback felt like an invitation for criticism before the work was ready. I held ideas close and only shared them when I was confident they were finished.
+        </p>
+      </div>
+ 
+      <div class="lesson-item">
+        <p class="item-label">What Changed</p>
+        <p class="item-text">
+          Sharing the hoodie design before I thought it was fully finished — and actually listening to what people responded to — changed the work itself. The phrases weren't just decorative anymore; they became the brand's identity because people connected to them. Collaboration didn't dilute my vision. It sharpened it.
+        </p>
+      </div>
+ 
+      <div class="lesson-item">
+        <p class="item-label">What I Learned</p>
+        <p class="item-text">
+          Other people see things in your work that you're too close to notice. The best creative decisions I made on that hoodie came from reaction, not isolation. You can't build something that resonates with people if you never let people near it.
+        </p>
+      </div>
+ 
+      <div class="takeaway-box">
+        <p class="takeaway-label">Lesson Takeaway</p>
+        <p class="takeaway-text">Working alone protects the ego. Working with others protects the work. Share earlier than feels comfortable.</p>
+      </div>
+ 
+    </div>
+ 
+    <div class="visual-col">
+      <div class="visual-card">
+        <!-- Hoodie design image placeholder - replace with actual hosted image -->
+        <div style="background:#0a0a0a;padding:3rem 2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:300px;position:relative;overflow:hidden;">
+          <div style="position:absolute;inset:0;background:radial-gradient(ellipse at center, #1a0a2e 0%, #0a0a0a 70%);"></div>
+          <div style="position:relative;z-index:1;text-align:center;">
+            <p style="font-family:'Playfair Display',serif;font-size:1.4rem;font-style:italic;color:#9b59b6;margin-bottom:0.5rem;">Protect Your Peace</p>
+            <div style="width:60px;height:1px;background:#9b59b6;margin:1rem auto;"></div>
+            <p style="font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:#555;margin-bottom:0.5rem;">Feel Everything, Fear Nothing</p>
+            <p style="font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:#555;">Progress &gt; Perfection</p>
+          </div>
+        </div>
+        <div class="visual-card-caption">10 Days of Creativity · Hoodie Brand Design · ESP 103</div>
+      </div>
+ 
+      <div style="background:var(--warm-light);padding:2rem;border:1px solid var(--rule);">
+        <p style="font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:1rem;">The Brand Message</p>
+        <div style="display:flex;flex-direction:column;gap:0.8rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:0.8rem;border-bottom:1px solid var(--rule);">
+            <p style="font-size:0.85rem;font-weight:500;">Progress &gt; Perfection</p>
+            <p style="font-size:0.7rem;color:var(--muted);">Front pocket</p>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:0.8rem;border-bottom:1px solid var(--rule);">
+            <p style="font-size:0.85rem;font-weight:500;">Protect Your Peace</p>
+            <p style="font-size:0.7rem;color:var(--muted);">Back graphic</p>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <p style="font-size:0.85rem;font-weight:500;">Feel Everything, Fear Nothing</p>
+            <p style="font-size:0.7rem;color:var(--muted);">Bottom hem</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+<!-- ─────────────────────────────────────────── -->
+<!-- WHAT'S NEXT -->
+<!-- ─────────────────────────────────────────── -->
+<div class="chapter-divider"><span>Looking Forward</span></div>
+ 
+<section class="whats-next" id="next">
+  <p class="next-label">What's Next</p>
+  <h2 class="next-heading">Four lessons. One direction.</h2>
+ 
+  <div class="next-grid">
+    <div class="next-item">
+      <div class="next-item-num">01</div>
+      <p class="next-item-title">Stay Curious</p>
+      <p class="next-item-text">I'll keep asking questions past the first answer. In business, in the gym, in every project — curiosity is the starting point, not an interruption to the work.</p>
+    </div>
+    <div class="next-item">
+      <div class="next-item-num">02</div>
+      <p class="next-item-title">Take the Risk</p>
+      <p class="next-item-text">I'll take more calculated risks instead of defaulting to the safe play. The interview reminded me that the best lessons come from the moves that scared me a little.</p>
+    </div>
+    <div class="next-item">
+      <div class="next-item-num">03</div>
+      <p class="next-item-title">Embrace the Failure</p>
+      <p class="next-item-text">I'll treat setbacks as data, not verdicts. The goal isn't a clean record — it's understanding what went wrong and using it to go further next time.</p>
+    </div>
+  </div>
+ 
+  <div style="background:#1a1a18;padding:2.5rem 3rem;margin-bottom:3rem;border-left:3px solid var(--warm-mid);">
+    <p style="font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--warm-mid);margin-bottom:1rem;">The Bigger Picture</p>
+    <p style="font-family:'Playfair Display',serif;font-size:1.15rem;font-style:italic;line-height:1.7;color:#c8b89a;">I'll actively ask for feedback earlier than feels comfortable — because working alone protects the ego, and working with others protects the work. The hoodie brand is just the beginning of what becomes possible when I stop guarding ideas and start building them with others.</p>
+  </div>
+ 
+  <div class="footer-rule">
+    <p class="footer-sig">Tate Lynch</p>
+    <p class="footer-class">ESP 103 · Creative Mindset Portfolio · Miami University</p>
+  </div>
+</section>
+ 
+</body>
+</html>
